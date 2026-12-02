@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Infografía Interactiva — Clasificación de Problemas de Programación No Lineal (PNL)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800;9..144,900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       VARIABLES — TEMA EDITORIAL CREMA
+       ===================================================================== */
+    :root {
+      --app-bg: #ebe7de;
+      --canvas-bg: #f6f3ec;
+      --canvas-shadow: 0 24px 60px rgba(15, 23, 42, 0.13);
+      --title-color: #0e3b2e;
+      --subtitle-color: #3f554d;
+      --body-text: #1f2933;
+      --muted-text: #4b5563;
+      --divider-color: #0e3b2e;
+
+      /* Tarjeta 1: Cuadrática (Azul) */
+      --c1-header: #2d82c9;
+      --c1-border: #256fad;
+      --c1-body: #eef6fd;
+      --c1-footer: #d4e7f8;
+      --c1-accent: #1d5b91;
+
+      /* Tarjeta 2: Separable (Verde Salvia) */
+      --c2-header: #5c8d52;
+      --c2-border: #4b7742;
+      --c2-body: #eff6ed;
+      --c2-footer: #d6e8d2;
+      --c2-accent: #396032;
+
+      /* Tarjeta 3: Convexa (Ámbar Dorado) */
+      --c3-header: #ebaa28;
+      --c3-border: #d19115;
+      --c3-body: #fef9ea;
+      --c3-footer: #fce6ad;
+      --c3-accent: #946205;
+
+      /* Tarjeta 4: No Convexa (Púrpura) */
+      --c4-header: #8d67b8;
+      --c4-border: #74509e;
+      --c4-body: #f5effb;
+      --c4-footer: #e4d6f4;
+      --c4-accent: #5b3a82;
+
+      /* Tabla resumen */
+      --table-bg: #ffffff;
+      --table-head-bg: #0e3b2e;
+      --table-head-text: #ffffff;
+      --table-border: #d5d0c3;
+      --table-stripe: #faf8f3;
+
+      --formula-bg: rgba(255, 255, 255, 0.78);
+      --formula-border: rgba(15, 23, 42, 0.14);
+      --diagram-bg: rgba(255, 255, 255, 0.78);
+      --diagram-border: rgba(14, 59, 46, 0.16);
+      --control-bg: rgba(255, 255, 255, 0.92);
+      --control-border: rgba(15, 23, 42, 0.16);
+
+      --font-display: "Fraunces", Georgia, serif;
+      --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    /* =====================================================================
+       RESET Y BASE
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--app-bg);
+      color: var(--body-text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 2rem 1rem 3.5rem;
+    }
+
+    /* =====================================================================
+       LIENZO DE LA INFOGRAFÍA
+       ===================================================================== */
+    .infographic-canvas {
+      width: 860px;
+      max-width: 100%;
+      background-color: var(--canvas-bg);
+      color: var(--body-text);
+      border-radius: 16px;
+      box-shadow: var(--canvas-shadow);
+      padding: 2.85rem 2.5rem 2.35rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Encabezado */
+    .info-header {
+      text-align: center;
+      margin-bottom: 1.6rem;
+    }
+
+    .info-eyebrow {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--subtitle-color);
+      margin-bottom: 0.5rem;
+    }
+
+    .info-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.95rem, 4vw, 2.85rem);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.015em;
+      text-transform: uppercase;
+      color: var(--title-color);
+    }
+
+    .info-divider {
+      height: 3px;
+      width: 84%;
+      margin: 1.05rem auto 0.9rem;
+      border: 0;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        var(--divider-color) 20%,
+        var(--divider-color) 80%,
+        transparent 100%
+      );
+      opacity: 0.85;
+      border-radius: 999px;
+    }
+
+    .info-subtitle {
+      margin: 0 auto;
+      max-width: 680px;
+      font-size: 0.95rem;
+      line-height: 1.54;
+      color: var(--subtitle-color);
+      font-weight: 500;
+    }
+
+    /* Barra de exploración interactiva */
+    .interactive-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      margin-bottom: 1.65rem;
+      padding: 0.58rem 0.95rem;
+      border-radius: 10px;
+      background: var(--diagram-bg);
+      border: 1.5px dashed var(--diagram-border);
+      font-size: 0.81rem;
+      color: var(--subtitle-color);
+    }
+
+    .interactive-hint {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-weight: 600;
+    }
+
+    .btn-mini {
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.36rem 0.72rem;
+      border-radius: 7px;
+      border: 1px solid var(--control-border);
+      background: var(--control-bg);
+      color: var(--body-text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.15s ease;
+    }
+
+    .btn-mini:hover {
+      background: #ffffff;
+      border-color: #94a3b8;
+    }
+
+    .btn-mini:focus-visible {
+      outline: 2px solid #2563eb;
+      outline-offset: 2px;
+    }
+
+    .btn-mini[aria-expanded="true"] .label-expand,
+    .btn-mini[aria-expanded="false"] .label-collapse {
+      display: none;
+    }
+
+    /* =====================================================================
+       TARJETAS ESCALONADAS + SIMULADORES SVG INTERACTIVOS
+       ===================================================================== */
+    .cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.9rem;
+    }
+
+    .model-row {
+      display: grid;
+      grid-template-columns: 1.38fr 0.95fr;
+      align-items: stretch;
+      gap: 1.25rem;
+    }
+
+    .model-row.row-right {
+      grid-template-columns: 0.95fr 1.38fr;
+    }
+
+    .model-row.row-right .model-card {
+      order: 2;
+    }
+
+    .model-row.row-right .model-sim {
+      order: 1;
+    }
+
+    /* Tarjeta con colores temáticos */
+    .model-card {
+      border-radius: 12px;
+      border: 2.5px solid var(--card-border);
+      background-color: var(--card-body);
+      overflow: hidden;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-c1, .sim-c1 {
+      --card-header: var(--c1-header);
+      --card-border: var(--c1-border);
+      --card-body: var(--c1-body);
+      --card-footer: var(--c1-footer);
+      --card-accent: var(--c1-accent);
+    }
+
+    .card-c2, .sim-c2 {
+      --card-header: var(--c2-header);
+      --card-border: var(--c2-border);
+      --card-body: var(--c2-body);
+      --card-footer: var(--c2-footer);
+      --card-accent: var(--c2-accent);
+    }
+
+    .card-c3, .sim-c3 {
+      --card-header: var(--c3-header);
+      --card-border: var(--c3-border);
+      --card-body: var(--c3-body);
+      --card-footer: var(--c3-footer);
+      --card-accent: var(--c3-accent);
+    }
+
+    .card-c4, .sim-c4 {
+      --card-header: var(--c4-header);
+      --card-border: var(--c4-border);
+      --card-body: var(--c4-body);
+      --card-footer: var(--c4-footer);
+      --card-accent: var(--c4-accent);
+    }
+
+    .card-header {
+      background-color: var(--card-header);
+      color: #ffffff;
+      padding: 0.65rem 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .card-badge {
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 0.16rem 0.52rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      white-space: nowrap;
+    }
+
+    .card-body {
+      padding: 0.95rem 1.05rem 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.62rem;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .formula-box {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--card-accent);
+      background: var(--formula-bg);
+      border: 1px solid var(--formula-border);
+      border-left: 4px solid var(--card-header);
+      padding: 0.46rem 0.72rem;
+      border-radius: 6px;
+      overflow-x: auto;
+    }
+
+    /* =====================================================================
+       PANELES DESPLEGABLES (<details> / <summary>)
+       ===================================================================== */
+    .card-drawer {
+      border-top: 1.5px solid var(--card-border);
+      background-color: var(--card-footer);
+    }
+
+    .card-drawer.drawer-algo {
+      background-color: rgba(255, 255, 255, 0.45);
+      border-top-style: dashed;
+    }
+
+    .card-drawer > summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.62rem 1.05rem;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--card-accent);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .card-drawer > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .card-drawer > summary::before {
+      content: "";
+      inline-size: 0.95em;
+      block-size: 0.95em;
+      flex-shrink: 0;
+      background-color: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='black' d='M3.2 5.3a.75.75 0 0 1 1.06 0L8 9.04l3.74-3.74a.75.75 0 1 1 1.06 1.06l-4.27 4.27a.75.75 0 0 1-1.06 0L3.2 6.36a.75.75 0 0 1 0-1.06z'/%3E%3C/svg%3E") no-repeat center / contain;
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='black' d='M3.2 5.3a.75.75 0 0 1 1.06 0L8 9.04l3.74-3.74a.75.75 0 1 1 1.06 1.06l-4.27 4.27a.75.75 0 0 1-1.06 0L3.2 6.36a.75.75 0 0 1 0-1.06z'/%3E%3C/svg%3E") no-repeat center / contain;
+      rotate: -90deg;
+    }
+
+    .card-drawer[open] > summary::before {
+      rotate: 0deg;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .card-drawer > summary::before {
+        transition: rotate 0.2s ease;
+      }
+
+      .card-drawer::details-content {
+        transition: block-size 0.28s ease, content-visibility 0.28s ease allow-discrete;
+      }
+    }
+
+    .card-drawer::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+    }
+
+    .card-drawer:not([open])::details-content {
+      block-size: 0;
+    }
+
+    .card-drawer > summary:hover {
+      background-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .card-drawer > summary:focus-visible {
+      outline: 2px solid var(--card-header);
+      outline-offset: -2px;
+    }
+
+    .drawer-content {
+      padding: 0 1.05rem 0.85rem;
+    }
+
+    .case-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .case-text, .algo-text {
+      margin: 0;
+      font-size: 0.83rem;
+      line-height: 1.46;
+    }
+
+    .algo-list {
+      margin: 0.4rem 0 0;
+      padding-left: 1.1rem;
+      font-size: 0.81rem;
+      line-height: 1.45;
+      color: var(--muted-text);
+    }
+
+    .algo-list li + li {
+      margin-top: 0.22rem;
+    }
+
+    .case-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.76);
+      border: 1.5px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
+       SIMULADORES INTERACTIVOS LATERALES
+       ===================================================================== */
+    .model-sim {
+      background: var(--diagram-bg);
+      border: 1.5px solid var(--diagram-border);
+      border-top: 4px solid var(--card-header);
+      border-radius: 12px;
+      padding: 0.78rem 0.82rem 0.72rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.52rem;
+    }
+
+    .sim-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .sim-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--card-accent);
+    }
+
+    .sim-tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 0.12rem 0.44rem;
+      border-radius: 999px;
+      background: var(--card-footer);
+      color: var(--card-accent);
+    }
+
+    .sim-svg-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    .sim-svg {
+      width: 100%;
+      max-width: 265px;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .sim-svg.clickable {
+      cursor: crosshair;
+    }
+
+    .sim-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+      font-size: 0.74rem;
+    }
+
+    .sim-slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .sim-slider-row label {
+      font-weight: 700;
+      color: var(--body-text);
+      white-space: nowrap;
+    }
+
+    .sim-slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--card-header);
+      cursor: pointer;
+      min-width: 70px;
+    }
+
+    .sim-val {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--card-accent);
+      min-width: 34px;
+      text-align: right;
+    }
+
+    .sim-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .sim-btn {
+      font-family: var(--font-sans);
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 0.28rem 0.56rem;
+      border-radius: 6px;
+      border: 1px solid var(--card-border);
+      background: var(--control-bg);
+      color: var(--card-accent);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .sim-btn:hover {
+      background: var(--card-footer);
+    }
+
+    .sim-btn.primary {
+      background: var(--card-header);
+      color: #ffffff;
+      border-color: var(--card-header);
+    }
+
+    .sim-btn.primary:hover {
+      filter: brightness(0.93);
+    }
+
+    .sim-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--body-text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .sim-check input {
+      accent-color: var(--card-header);
+      cursor: pointer;
+    }
+
+    .sim-readout {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      font-weight: 600;
+      line-height: 1.35;
+      padding: 0.36rem 0.55rem;
+      border-radius: 6px;
+      background: var(--formula-bg);
+      border: 1px solid var(--formula-border);
+      color: var(--body-text);
+    }
+
+    .sim-readout .ok {
+      color: #0f766e;
+      font-weight: 700;
+    }
+
+    .sim-readout .warn {
+      color: #b45309;
+      font-weight: 700;
+    }
+
+    /* =====================================================================
+       TABLA COMPARATIVA FINAL (RESPONSIVE CON CONTAINER QUERIES)
+       ===================================================================== */
+    .summary-section {
+      margin-top: 2.3rem;
+    }
+
+    .summary-heading {
+      margin: 0 0 0.8rem;
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--title-color);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .summary-heading::after {
+      content: "";
+      flex: 1;
+      height: 2px;
+      background: linear-gradient(90deg, var(--divider-color), transparent);
+      opacity: 0.35;
+    }
+
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      container-type: inline-size;
+      border-radius: 12px;
+      border: 2px solid var(--table-border);
+      background: var(--table-bg);
+    }
+
+    .summary-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.84rem;
+      text-align: left;
+      --col-2: "¿Óptimo local = global?";
+      --col-3: "Método típico";
+      --col-4: "Aplicación en informática";
+    }
+
+    .summary-table caption {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .summary-table thead th {
+      background: var(--table-head-bg);
+      color: var(--table-head-text);
+      font-weight: 700;
+      padding: 0.72rem 0.85rem;
+      font-size: 0.78rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+    }
+
+    .summary-table tbody th,
+    .summary-table tbody td {
+      padding: 0.68rem 0.85rem;
+      border-top: 1px solid var(--table-border);
+      vertical-align: middle;
+      line-height: 1.4;
+    }
+
+    .summary-table tbody tr:nth-child(even) th,
+    .summary-table tbody tr:nth-child(even) td {
+      background: var(--table-stripe);
+    }
+
+    .summary-table tbody th {
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .pill-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 0.45rem;
+      vertical-align: middle;
+    }
+
+    @container (width < 560px) {
+      .summary-table,
+      .summary-table thead,
+      .summary-table tbody,
+      .summary-table tr,
+      .summary-table th,
+      .summary-table td {
+        display: block;
+      }
+
+      .summary-table thead {
+        display: none;
+      }
+
+      .summary-table tr {
+        border-bottom: 2px solid var(--table-border);
+      }
+
+      .summary-table tbody th {
+        background: var(--table-head-bg);
+        color: var(--table-head-text);
+      }
+
+      .summary-table tbody td::before {
+        font-weight: 700;
+        color: var(--subtitle-color);
+        display: block;
+        font-size: 0.74rem;
+        text-transform: uppercase;
+        margin-bottom: 0.15rem;
+      }
+
+      .summary-table tbody td:nth-child(2)::before { content: var(--col-2); }
+      .summary-table tbody td:nth-child(3)::before { content: var(--col-3); }
+      .summary-table tbody td:nth-child(4)::before { content: var(--col-4); }
+    }
+
+    /* =====================================================================
+       PIE DE INFOGRAFÍA
+       ===================================================================== */
+    .info-footer {
+      margin-top: 1.9rem;
+      padding-top: 0.95rem;
+      border-top: 1.5px solid var(--table-border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem 1.5rem;
+      font-size: 0.78rem;
+      color: var(--muted-text);
+      font-weight: 600;
+    }
+
+    /* =====================================================================
+       RESPONSIVE MÓVIL
+       ===================================================================== */
+    @media (max-width: 760px) {
+      body {
+        padding: 0.85rem 0.5rem 2rem;
+      }
+
+      .infographic-canvas {
+        padding: 1.75rem 1.15rem;
+      }
+
+      .model-row,
+      .model-row.row-right {
+        grid-template-columns: 1fr;
+      }
+
+      .model-row.row-right .model-card {
+        order: 1;
+      }
+
+      .model-row.row-right .model-sim {
+        order: 2;
+      }
+    }
+
+    /* =====================================================================
+       IMPRESIÓN LIMPIA (Ctrl+P)
+       ===================================================================== */
+    @page {
+      size: letter portrait;
+      margin: 8mm;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body {
+        background: var(--canvas-bg) !important;
+        padding: 0 !important;
+      }
+
+      .interactive-bar,
+      .sim-controls {
+        display: none !important;
+      }
+
+      .infographic-canvas {
+        width: 100% !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 1rem 1.2rem !important;
+      }
+
+      .model-row,
+      .summary-section {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="infographic-canvas" aria-label="Infografía interactiva de clasificación de problemas no lineales">
+
+    <!-- Encabezado -->
+    <header class="info-header">
+      <span class="info-eyebrow">Investigación de Operaciones · Infografía Interactiva</span>
+      <h1 class="info-title">Clasificación de los<br />Problemas No Lineales</h1>
+      <hr class="info-divider" />
+      <p class="info-subtitle">
+        En la Programación No Lineal (PNL), la función objetivo o al menos una restricción es no lineal.
+        Explora cada modelo desplegando sus fichas y manipulando los simuladores interactivos.
+      </p>
+    </header>
+
+    <!-- Barra de ayuda interactiva + Expandir/Contraer todo -->
+    <div class="interactive-bar" aria-label="Controles de exploración de la infografía">
+      <span class="interactive-hint">💡 Haz clic en los paneles desplegables y mueve los controles de cada gráfica para experimentar</span>
+      <button type="button" id="btn-toggle-all" class="btn-mini" aria-expanded="false">
+        <span class="label-expand">📂 Expandir todos los detalles</span>
+        <span class="label-collapse">📁 Contraer detalles extra</span>
+      </button>
+    </div>
+
+    <!-- Tarjetas escalonadas + Simuladores interactivos -->
+    <section class="cards-stack" aria-label="Tipos de modelos no lineales">
+
+      <!-- ================================================================
+           1. PROGRAMACIÓN CUADRÁTICA (QP)
+           ================================================================ -->
+      <div class="model-row row-left">
+        <div class="model-card card-c1">
+          <div class="card-header">
+            <h2 class="card-title">1. Programación Cuadrática (QP)</h2>
+            <span class="card-badge">Grado 2 · Restricciones lineales</span>
+          </div>
+          <div class="card-body">
+            <p class="card-desc">
+              La función objetivo es un polinomio de segundo grado con términos cuadráticos, mientras que todas las restricciones se mantienen lineales.
+            </p>
+            <div class="formula-box">
+              min ½ xᵀQx + cᵀx &nbsp;&nbsp; s.a. &nbsp; Ax ≤ b
+            </div>
+          </div>
+
+          <details class="card-drawer drawer-case" open>
+            <summary>Caso en informática — Entrenamiento de SVM</summary>
+            <div class="drawer-content">
+              <div class="case-grid">
+                <p class="case-text">
+                  En <strong>Máquinas de Vectores de Soporte</strong> (clasificación de imágenes o detección de intrusos), maximizar el margen entre clases equivale a minimizar ½‖w‖² sujeto a restricciones lineales de separación.
+                </p>
+                <div class="case-icon" aria-hidden="true">
+                  <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+                    <line x1="6" y1="30" x2="30" y2="6" stroke="#2d82c9" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="4" y1="22" x2="22" y2="4" stroke="#2d82c9" stroke-width="1.3" stroke-dasharray="3 2"/>
+                    <line x1="14" y1="32" x2="32" y2="14" stroke="#2d82c9" stroke-width="1.3" stroke-dasharray="3 2"/>
+                    <circle cx="10" cy="11" r="3" fill="#1d5b91"/>
+                    <circle cx="15" cy="9" r="3" fill="#1d5b91"/>
+                    <rect x="23" y="21" width="6" height="6" rx="1.2" fill="#e67e33"/>
+                    <rect x="19" y="26" width="6" height="6" rx="1.2" fill="#e67e33"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="card-drawer drawer-algo">
+            <summary>Propiedad clave y algoritmos de solución</summary>
+            <div class="drawer-content">
+              <p class="algo-text">
+                Si la matriz <strong>Q</strong> es semidefinida positiva (Q ⪰ 0), el problema es convexo y se resuelve en tiempo polinomial con garantía de óptimo global.
+              </p>
+              <ul class="algo-list">
+                <li><strong>Métodos:</strong> Conjunto activo (<em>Active-Set</em>), Punto Interior y SMO (en SVM).</li>
+                <li><strong>Condición KKT:</strong> Cuando una restricción se activa (x* = b), el gradiente apunta hacia la frontera factible.</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+
+        <!-- SIMULADOR 1: QP -->
+        <div class="model-sim sim-c1" aria-label="Simulador interactivo de Programación Cuadrática">
+          <div class="sim-head">
+            <span class="sim-title">Simulador QP</span>
+            <span class="sim-tag">Interactivo</span>
+          </div>
+          <div class="sim-svg-wrap">
+            <svg id="svg-qp" class="sim-svg" viewBox="0 0 240 132" role="img" aria-label="Gráfica interactiva de parábola con restricción lineal móvil"></svg>
+          </div>
+          <div class="sim-controls">
+            <div class="sim-slider-row">
+              <label for="qp-bound">Restricción x ≤ b:</label>
+              <input id="qp-bound" type="range" min="1.4" max="8.6" step="0.1" value="7.2" />
+              <span id="qp-bound-val" class="sim-val">7.2</span>
+            </div>
+          </div>
+          <div id="qp-readout" class="sim-readout">x* = 5.00 · f(x*) = 1.50 · <span class="ok">Óptimo interior</span></div>
+        </div>
+      </div>
+
+      <!-- ================================================================
+           2. PROGRAMACIÓN SEPARABLE
+           ================================================================ -->
+      <div class="model-row row-right">
+        <div class="model-card card-c2">
+          <div class="card-header">
+            <h2 class="card-title">2. Programación Separable</h2>
+            <span class="card-badge">Suma de funciones univariadas</span>
+          </div>
+          <div class="card-body">
+            <p class="card-desc">
+              Tanto la función objetivo como las restricciones se descomponen como suma de funciones independientes de una sola variable.
+            </p>
+            <div class="formula-box">
+              min Σ fⱼ(xⱼ) &nbsp;&nbsp; s.a. &nbsp; Σ gᵢⱼ(xⱼ) ≤ bᵢ
+            </div>
+          </div>
+
+          <details class="card-drawer drawer-case" open>
+            <summary>Caso en informática — Ruteo con retraso exponencial</summary>
+            <div class="drawer-content">
+              <div class="case-grid">
+                <p class="case-text">
+                  En redes y centros de datos, el retardo total es la suma del retardo en cada enlace: <strong>fₑ(xₑ) = e^(α·xₑ) − 1</strong>. Al ser separable por enlace, optimiza el ancho de banda sin saturar rutas críticas.
+                </p>
+                <div class="case-icon" aria-hidden="true">
+                  <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+                    <line x1="8" y1="18" x2="18" y2="9" stroke="#5c8d52" stroke-width="2.2"/>
+                    <line x1="8" y1="18" x2="18" y2="27" stroke="#5c8d52" stroke-width="2.2"/>
+                    <line x1="18" y1="9" x2="28" y2="18" stroke="#5c8d52" stroke-width="2.2"/>
+                    <line x1="18" y1="27" x2="28" y2="18" stroke="#5c8d52" stroke-width="2.2"/>
+                    <circle cx="8" cy="18" r="4" fill="#396032"/>
+                    <circle cx="18" cy="9" r="3.5" fill="#5c8d52"/>
+                    <circle cx="18" cy="27" r="3.5" fill="#5c8d52"/>
+                    <circle cx="28" cy="18" r="4" fill="#396032"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="card-drawer drawer-algo">
+            <summary>Propiedad clave y linealización por tramos</summary>
+            <div class="drawer-content">
+              <p class="algo-text">
+                Cada curva univariada fⱼ(xⱼ) se aproxima mediante <strong>segmentos lineales por tramos</strong> (<em>piecewise linear</em>), transformando el problema no lineal en Programación Lineal o Entera Mixta.
+              </p>
+              <ul class="algo-list">
+                <li><strong>Ventaja:</strong> Permite usar solucionadores clásicos como <strong>Simplex</strong> o Branch &amp; Bound.</li>
+                <li><strong>Compromiso:</strong> Más tramos (k) reducen el error de aproximación pero aumentan el número de variables auxiliares.</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+
+        <!-- SIMULADOR 2: SEPARABLE -->
+        <div class="model-sim sim-c2" aria-label="Simulador interactivo de Programación Separable">
+          <div class="sim-head">
+            <span class="sim-title">Simulador Ruteo</span>
+            <span class="sim-tag">Interactivo</span>
+          </div>
+          <div class="sim-svg-wrap">
+            <svg id="svg-sep" class="sim-svg" viewBox="0 0 240 132" role="img" aria-label="Gráfica interactiva de aproximación lineal por tramos del retraso exponencial"></svg>
+          </div>
+          <div class="sim-controls">
+            <div class="sim-slider-row">
+              <label for="sep-segs">Tramos (k):</label>
+              <input id="sep-segs" type="range" min="1" max="6" step="1" value="3" />
+              <span id="sep-segs-val" class="sim-val">3</span>
+            </div>
+            <div class="sim-slider-row">
+              <label for="sep-flow">Tráfico xₑ:</label>
+              <input id="sep-flow" type="range" min="0.2" max="3.9" step="0.1" value="2.6" />
+              <span id="sep-flow-val" class="sim-val">2.6</span>
+            </div>
+          </div>
+          <div id="sep-readout" class="sim-readout">Real: 3.18 ms · Aprox: 3.31 ms · Error: 0.13</div>
+        </div>
+      </div>
+
+      <!-- ================================================================
+           3. PROGRAMACIÓN CONVEXA
+           ================================================================ -->
+      <div class="model-row row-left">
+        <div class="model-card card-c3">
+          <div class="card-header">
+            <h2 class="card-title">3. Programación Convexa</h2>
+            <span class="card-badge">Óptimo local = Global</span>
+          </div>
+          <div class="card-body">
+            <p class="card-desc">
+              Minimiza una función objetivo convexa (o maximiza una cóncava) sobre una región factible convexa formada por restricciones convexas e igualdades afines.
+            </p>
+            <div class="formula-box">
+              min f(x) &nbsp;&nbsp; s.a. &nbsp; gᵢ(x) ≤ 0, &nbsp; hₖ(x) = 0 (afín)
+            </div>
+          </div>
+
+          <details class="card-drawer drawer-case" open>
+            <summary>Caso en informática — Regresión logística (Spam / Fraude)</summary>
+            <div class="drawer-content">
+              <div class="case-grid">
+                <p class="case-text">
+                  Entrenar un detector de spam o fraude minimizando la <strong>entropía cruzada con regularización L2 (λ‖w‖²)</strong> forma un problema estrictamente convexo: converge siempre al único vector óptimo de pesos.
+                </p>
+                <div class="case-icon" aria-hidden="true">
+                  <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+                    <path d="M18 4L29 8.5V17C29 24 24.2 29.3 18 32C11.8 29.3 7 24 7 17V8.5L18 4Z" fill="#fce6ad" stroke="#d19115" stroke-width="2.2"/>
+                    <polyline points="13,18 16.8,21.8 23.5,14" fill="none" stroke="#946205" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="card-drawer drawer-algo">
+            <summary>Propiedad clave y garantía de convergencia</summary>
+            <div class="drawer-content">
+              <p class="algo-text">
+                Sin importar desde qué punto x₀ inicie el algoritmo, <strong>todo mínimo local es automáticamente el mínimo global</strong>.
+              </p>
+              <ul class="algo-list">
+                <li><strong>Jerarquía:</strong> Engloba a la Programación Lineal (PL) y a la Cuadrática Convexa (QP).</li>
+                <li><strong>Algoritmos:</strong> Descenso de gradiente, L-BFGS y métodos de Punto Interior (condiciones KKT suficientes).</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+
+        <!-- SIMULADOR 3: CONVEXA -->
+        <div class="model-sim sim-c3" aria-label="Simulador interactivo de Programación Convexa">
+          <div class="sim-head">
+            <span class="sim-title">Simulador Convexo</span>
+            <span class="sim-tag">Haz clic o anima</span>
+          </div>
+          <div class="sim-svg-wrap">
+            <svg id="svg-cvx" class="sim-svg clickable" viewBox="0 0 240 132" role="img" aria-label="Simulador de descenso de gradiente en función convexa"></svg>
+          </div>
+          <div class="sim-controls">
+            <div class="sim-btn-row">
+              <button type="button" id="cvx-left" class="sim-btn">Inicio izq.</button>
+              <button type="button" id="cvx-right" class="sim-btn">Inicio der.</button>
+              <button type="button" id="cvx-run" class="sim-btn primary">▶ Descender</button>
+            </div>
+          </div>
+          <div id="cvx-readout" class="sim-readout">x₀ = 1.60 → <span class="ok">Siempre llega a x* = 5.00</span></div>
+        </div>
+      </div>
+
+      <!-- ================================================================
+           4. PROGRAMACIÓN NO CONVEXA
+           ================================================================ -->
+      <div class="model-row row-right">
+        <div class="model-card card-c4">
+          <div class="card-header">
+            <h2 class="card-title">4. Programación No Convexa</h2>
+            <span class="card-badge">Múltiples óptimos locales</span>
+          </div>
+          <div class="card-body">
+            <p class="card-desc">
+              La función objetivo, el conjunto factible o ambos carecen de convexidad; la superficie presenta múltiples valles, picos y puntos silla.
+            </p>
+            <div class="formula-box">
+              min L(θ) &nbsp;&nbsp; (múltiples mínimos locales y puntos silla)
+            </div>
+          </div>
+
+          <details class="card-drawer drawer-case" open>
+            <summary>Caso en informática — Redes Neuronales Profundas</summary>
+            <div class="drawer-content">
+              <div class="case-grid">
+                <p class="case-text">
+                  Entrenar modelos de <strong>Deep Learning</strong> (visión por computadora o LLMs) optimiza millones de pesos θ sobre una superficie altamente no convexa usando retropropagación y algoritmos como <strong>Adam</strong>.
+                </p>
+                <div class="case-icon" aria-hidden="true">
+                  <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+                    <line x1="8" y1="11" x2="18" y2="8" stroke="#8d67b8" stroke-width="1.6"/>
+                    <line x1="8" y1="11" x2="18" y2="18" stroke="#8d67b8" stroke-width="1.6"/>
+                    <line x1="8" y1="25" x2="18" y2="18" stroke="#8d67b8" stroke-width="1.6"/>
+                    <line x1="8" y1="25" x2="18" y2="28" stroke="#8d67b8" stroke-width="1.6"/>
+                    <line x1="18" y1="8" x2="28" y2="18" stroke="#8d67b8" stroke-width="1.6"/>
+                    <line x1="18" y1="18" x2="28" y2="18" stroke="#8d67b8" stroke-width="1.6"/>
+                    <line x1="18" y1="28" x2="28" y2="18" stroke="#8d67b8" stroke-width="1.6"/>
+                    <circle cx="8" cy="11" r="3" fill="#5b3a82"/>
+                    <circle cx="8" cy="25" r="3" fill="#5b3a82"/>
+                    <circle cx="18" cy="8" r="3" fill="#8d67b8"/>
+                    <circle cx="18" cy="18" r="3" fill="#8d67b8"/>
+                    <circle cx="18" cy="28" r="3" fill="#8d67b8"/>
+                    <circle cx="28" cy="18" r="3.5" fill="#5b3a82"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="card-drawer drawer-algo">
+            <summary>Por qué queda atrapado y cómo escapar</summary>
+            <div class="drawer-content">
+              <p class="algo-text">
+                Un mínimo local <strong>no garantiza</strong> optimalidad global y el problema suele ser NP-difícil.
+              </p>
+              <ul class="algo-list">
+                <li><strong>Trampa local:</strong> Un descenso simple desde la izquierda se detiene en el primer valle.</li>
+                <li><strong>Escape con inercia:</strong> Activa <em>Momentum / Adam</em> en el simulador para ver cómo la inercia cruza la colina hacia el mínimo global.</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+
+        <!-- SIMULADOR 4: NO CONVEXA -->
+        <div class="model-sim sim-c4" aria-label="Simulador interactivo de Programación No Convexa">
+          <div class="sim-head">
+            <span class="sim-title">Simulador No Convexo</span>
+            <span class="sim-tag">Haz clic o anima</span>
+          </div>
+          <div class="sim-svg-wrap">
+            <svg id="svg-ncvx" class="sim-svg clickable" viewBox="0 0 240 132" role="img" aria-label="Simulador de mínimo local frente a mínimo global con y sin momentum"></svg>
+          </div>
+          <div class="sim-controls">
+            <div class="sim-btn-row">
+              <button type="button" id="ncvx-left" class="sim-btn">Izq.</button>
+              <button type="button" id="ncvx-right" class="sim-btn">Der.</button>
+              <button type="button" id="ncvx-run" class="sim-btn primary">▶ Descender</button>
+              <label class="sim-check" title="Agrega inercia estilo Momentum / Adam para cruzar colinas">
+                <input id="ncvx-momentum" type="checkbox" />
+                ⚡ Momentum
+              </label>
+            </div>
+          </div>
+          <div id="ncvx-readout" class="sim-readout">Prueba "▶ Descender" desde Izq. con y sin ⚡ Momentum</div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Tabla comparativa final -->
+    <section class="summary-section" aria-labelledby="summary-table-heading">
+      <h2 id="summary-table-heading" class="summary-heading">Resumen Comparativo</h2>
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="summary-table-heading">
+        <table class="summary-table">
+          <caption>Comparativa entre los cuatro tipos de programación no lineal</caption>
+          <thead>
+            <tr>
+              <th scope="col">Tipo de PNL</th>
+              <th scope="col">¿Óptimo local = global?</th>
+              <th scope="col">Método típico</th>
+              <th scope="col">Aplicación en informática</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><span class="pill-dot" style="background:var(--c1-header)" aria-hidden="true"></span>Cuadrática</th>
+              <td>Sí (si Q es semidefinida positiva)</td>
+              <td>Punto interior / Conjunto activo</td>
+              <td>Máquinas de Vectores de Soporte (SVM)</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="pill-dot" style="background:var(--c2-header)" aria-hidden="true"></span>Separable</th>
+              <td>Depende de cada fⱼ(xⱼ)</td>
+              <td>Linealización por tramos (Simplex)</td>
+              <td>Ruteo de ancho de banda con retraso exponencial</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="pill-dot" style="background:var(--c3-header)" aria-hidden="true"></span>Convexa</th>
+              <td>Sí (siempre)</td>
+              <td>Descenso de gradiente / Punto interior</td>
+              <td>Regresión logística (detección de spam/fraude)</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="pill-dot" style="background:var(--c4-header)" aria-hidden="true"></span>No convexa</th>
+              <td>No</td>
+              <td>SGD, Adam, metaheurísticas</td>
+              <td>Entrenamiento de redes neuronales profundas</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Pie de página -->
+    <footer class="info-footer">
+      <span>Materia: Investigación de Operaciones · Programación No Lineal</span>
+      <span>Autor: Cristian De Luna</span>
+    </footer>
+
+  </main>
+
+  <script>
+    (function () {
+      const btnToggleAll = document.getElementById("btn-toggle-all");
+      const allDrawers = Array.from(document.querySelectorAll(".card-drawer"));
+
+      /* ===================================================================
+         CONTROL DE TARJETAS DESPLEGABLES (Expandir / Contraer todo)
+         =================================================================== */
+      function syncToggleAllButton() {
+        const allOpen = allDrawers.every((d) => d.open);
+        btnToggleAll.setAttribute("aria-expanded", String(allOpen));
+      }
+
+      btnToggleAll.addEventListener("click", () => {
+        const expand = btnToggleAll.getAttribute("aria-expanded") !== "true";
+        allDrawers.forEach((d) => {
+          d.open = expand ? true : d.classList.contains("drawer-case");
+        });
+        syncToggleAllButton();
+      });
+
+      document.addEventListener("toggle", (e) => {
+        if (e.target.matches(".card-drawer")) {
+          syncToggleAllButton();
+        }
+      }, { capture: true });
+
+      /* ===================================================================
+         UTILIDADES SVG PARA LOS 4 SIMULADORES
+         =================================================================== */
+      const NS = "http://www.w3.org/2000/svg";
+      function svgEl(tag, attrs = {}, text = null) {
+        const el = document.createElementNS(NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, String(v));
+        }
+        if (text !== null) el.textContent = text;
+        return el;
+      }
+
+      function drawAxes(svg, xLabel = "x", yLabel = "f(x)") {
+        svg.appendChild(svgEl("line", { x1: 24, y1: 112, x2: 228, y2: 112, stroke: "#64748b", "stroke-width": 1.3 }));
+        svg.appendChild(svgEl("line", { x1: 24, y1: 112, x2: 24, y2: 12, stroke: "#64748b", "stroke-width": 1.3 }));
+        svg.appendChild(svgEl("text", { x: 222, y: 125, "font-size": 9.5, "font-weight": 700, fill: "#64748b" }, xLabel));
+        svg.appendChild(svgEl("text", { x: 6, y: 20, "font-size": 9, "font-weight": 700, fill: "#64748b" }, yLabel));
+      }
+
+      /* -------------------------------------------------------------------
+         SIMULADOR 1: PROGRAMACIÓN CUADRÁTICA (QP)
+         ------------------------------------------------------------------- */
+      const svgQp = document.getElementById("svg-qp");
+      const qpBound = document.getElementById("qp-bound");
+      const qpBoundVal = document.getElementById("qp-bound-val");
+      const qpReadout = document.getElementById("qp-readout");
+
+      const qpF = (x) => 0.28 * (x - 5) ** 2 + 1.5;
+      const qpMapX = (x) => 24 + ((x - 1) / 8) * 198;
+      const qpMapY = (y) => 112 - (y / 7) * 94;
+
+      function renderQp() {
+        const b = parseFloat(qpBound.value);
+        qpBoundVal.textContent = b.toFixed(1);
+        svgQp.innerHTML = "";
+
+        const bx = qpMapX(b);
+        svgQp.appendChild(svgEl("rect", {
+          x: 24, y: 14, width: Math.max(0, bx - 24), height: 98,
+          fill: "#2d82c9", opacity: 0.12
+        }));
+
+        drawAxes(svgQp, "x", "f(x)");
+
+        let d = "";
+        for (let i = 0; i <= 80; i++) {
+          const x = 1 + (i / 80) * 8;
+          d += (i === 0 ? "M" : "L") + qpMapX(x).toFixed(1) + "," + qpMapY(qpF(x)).toFixed(1) + " ";
+        }
+        svgQp.appendChild(svgEl("path", { d, fill: "none", stroke: "#2d82c9", "stroke-width": 2.8, "stroke-linecap": "round" }));
+
+        svgQp.appendChild(svgEl("line", {
+          x1: bx, y1: 14, x2: bx, y2: 112,
+          stroke: "#1d5b91", "stroke-width": 1.8, "stroke-dasharray": "4 3"
+        }));
+        svgQp.appendChild(svgEl("text", {
+          x: Math.min(bx + 4, 186), y: 25, "font-size": 9.5, "font-weight": 700, fill: "#1d5b91"
+        }, `x ≤ ${b.toFixed(1)}`));
+
+        if (b < 5) {
+          svgQp.appendChild(svgEl("circle", {
+            cx: qpMapX(5), cy: qpMapY(qpF(5)), r: 3.5,
+            fill: "none", stroke: "#94a3b8", "stroke-width": 1.5, "stroke-dasharray": "2 2"
+          }));
+        }
+
+        const xStar = Math.min(5, b);
+        const yStar = qpF(xStar);
+        const ox = qpMapX(xStar);
+        const oy = qpMapY(yStar);
+
+        svgQp.appendChild(svgEl("line", { x1: ox, y1: oy, x2: ox, y2: 112, stroke: "#d97706", "stroke-width": 1.2, "stroke-dasharray": "3 2" }));
+        svgQp.appendChild(svgEl("circle", { cx: ox, cy: oy, r: 5.5, fill: "#d97706", stroke: "#ffffff", "stroke-width": 1.8 }));
+        svgQp.appendChild(svgEl("text", {
+          x: Math.min(ox + 7, 192), y: Math.max(oy - 6, 26),
+          "font-size": 10, "font-weight": 800, fill: "#1d5b91"
+        }, "x*"));
+
+        const active = b < 5;
+        qpReadout.innerHTML = active
+          ? `x* = ${xStar.toFixed(2)} · f(x*) = ${yStar.toFixed(2)} · <span class="warn">Restricción activa</span>`
+          : `x* = ${xStar.toFixed(2)} · f(x*) = ${yStar.toFixed(2)} · <span class="ok">Óptimo interior</span>`;
+      }
+
+      qpBound.addEventListener("input", renderQp);
+
+      /* -------------------------------------------------------------------
+         SIMULADOR 2: PROGRAMACIÓN SEPARABLE (RUTEO EXPONENCIAL)
+         ------------------------------------------------------------------- */
+      const svgSep = document.getElementById("svg-sep");
+      const sepSegs = document.getElementById("sep-segs");
+      const sepSegsVal = document.getElementById("sep-segs-val");
+      const sepFlow = document.getElementById("sep-flow");
+      const sepFlowVal = document.getElementById("sep-flow-val");
+      const sepReadout = document.getElementById("sep-readout");
+
+      const sepF = (x) => Math.exp(0.55 * x) - 1;
+      const sepMaxY = sepF(4) * 1.08;
+      const sepMapX = (x) => 24 + (x / 4) * 198;
+      const sepMapY = (y) => 112 - (y / sepMaxY) * 94;
+
+      function sepPiecewise(x, k) {
+        const step = 4 / k;
+        const idx = Math.min(k - 1, Math.floor(x / step));
+        const x0 = idx * step;
+        const x1 = (idx + 1) * step;
+        const t = (x - x0) / step;
+        return sepF(x0) + t * (sepF(x1) - sepF(x0));
+      }
+
+      function renderSep() {
+        const k = parseInt(sepSegs.value, 10);
+        const xFlow = parseFloat(sepFlow.value);
+        sepSegsVal.textContent = String(k);
+        sepFlowVal.textContent = xFlow.toFixed(1);
+        svgSep.innerHTML = "";
+        drawAxes(svgSep, "xₑ", "ms");
+
+        let d = "";
+        for (let i = 0; i <= 80; i++) {
+          const x = (i / 80) * 4;
+          d += (i === 0 ? "M" : "L") + sepMapX(x).toFixed(1) + "," + sepMapY(sepF(x)).toFixed(1) + " ";
+        }
+        svgSep.appendChild(svgEl("path", { d, fill: "none", stroke: "#94a3b8", "stroke-width": 2.2, "stroke-dasharray": "4 3" }));
+
+        const pts = [];
+        for (let i = 0; i <= k; i++) {
+          const x = (i / k) * 4;
+          pts.push(`${sepMapX(x).toFixed(1)},${sepMapY(sepF(x)).toFixed(1)}`);
+        }
+        svgSep.appendChild(svgEl("polyline", {
+          points: pts.join(" "), fill: "none", stroke: "#5c8d52", "stroke-width": 2.8, "stroke-linejoin": "round"
+        }));
+
+        for (let i = 0; i <= k; i++) {
+          const x = (i / k) * 4;
+          svgSep.appendChild(svgEl("circle", { cx: sepMapX(x), cy: sepMapY(sepF(x)), r: 3.3, fill: "#396032" }));
+        }
+
+        const yReal = sepF(xFlow);
+        const yApprox = sepPiecewise(xFlow, k);
+        const fx = sepMapX(xFlow);
+        svgSep.appendChild(svgEl("line", { x1: fx, y1: sepMapY(yReal), x2: fx, y2: sepMapY(yApprox), stroke: "#d97706", "stroke-width": 2.4 }));
+        svgSep.appendChild(svgEl("circle", { cx: fx, cy: sepMapY(yReal), r: 4.5, fill: "#d97706", stroke: "#ffffff", "stroke-width": 1.4 }));
+        svgSep.appendChild(svgEl("circle", { cx: fx, cy: sepMapY(yApprox), r: 3.5, fill: "#5c8d52", stroke: "#ffffff", "stroke-width": 1.2 }));
+
+        const err = Math.abs(yApprox - yReal);
+        const cls = err < 0.25 ? "ok" : "warn";
+        sepReadout.innerHTML = `Real: ${yReal.toFixed(2)} ms · Aprox: ${yApprox.toFixed(2)} ms · <span class="${cls}">Err: ${err.toFixed(2)}</span>`;
+      }
+
+      sepSegs.addEventListener("input", renderSep);
+      sepFlow.addEventListener("input", renderSep);
+
+      /* -------------------------------------------------------------------
+         SIMULADOR 3: PROGRAMACIÓN CONVEXA
+         ------------------------------------------------------------------- */
+      const svgCvx = document.getElementById("svg-cvx");
+      const cvxLeft = document.getElementById("cvx-left");
+      const cvxRight = document.getElementById("cvx-right");
+      const cvxRun = document.getElementById("cvx-run");
+      const cvxReadout = document.getElementById("cvx-readout");
+
+      const cvxF = (x) => 0.28 * (x - 5) ** 2 + 1.1;
+      const cvxGrad = (x) => 0.56 * (x - 5);
+      const cvxMapX = (x) => 24 + ((x - 1) / 8) * 198;
+      const cvxMapY = (y) => 112 - (y / 6.5) * 94;
+
+      let cvxX = 1.6;
+      let cvxTrail = [1.6];
+      let cvxTimer = null;
+
+      function renderCvx() {
+        svgCvx.innerHTML = "";
+        drawAxes(svgCvx, "w", "L(w)");
+
+        let d = "";
+        for (let i = 0; i <= 80; i++) {
+          const x = 1 + (i / 80) * 8;
+          d += (i === 0 ? "M" : "L") + cvxMapX(x).toFixed(1) + "," + cvxMapY(cvxF(x)).toFixed(1) + " ";
+        }
+        svgCvx.appendChild(svgEl("path", { d, fill: "none", stroke: "#ebaa28", "stroke-width": 3, "stroke-linecap": "round" }));
+
+        svgCvx.appendChild(svgEl("circle", { cx: cvxMapX(5), cy: cvxMapY(cvxF(5)), r: 4.5, fill: "#0e3b2e" }));
+        svgCvx.appendChild(svgEl("text", { x: cvxMapX(5) - 24, y: 125, "font-size": 9, "font-weight": 700, fill: "#946205" }, "Global x*=5"));
+
+        cvxTrail.forEach((tx, idx) => {
+          const opacity = 0.25 + (idx / Math.max(1, cvxTrail.length)) * 0.6;
+          svgCvx.appendChild(svgEl("circle", {
+            cx: cvxMapX(tx), cy: cvxMapY(cvxF(tx)), r: 2.8, fill: "#946205", opacity: opacity.toFixed(2)
+          }));
+        });
+
+        svgCvx.appendChild(svgEl("circle", {
+          cx: cvxMapX(cvxX), cy: cvxMapY(cvxF(cvxX)), r: 5.8,
+          fill: "#d97706", stroke: "#ffffff", "stroke-width": 1.8
+        }));
+      }
+
+      function startCvx(x0) {
+        clearInterval(cvxTimer);
+        cvxX = Math.max(1.2, Math.min(8.8, x0));
+        cvxTrail = [cvxX];
+        renderCvx();
+        let steps = 0;
+        cvxReadout.innerHTML = `Descendiendo desde x₀ = ${cvxX.toFixed(2)}...`;
+        cvxTimer = setInterval(() => {
+          const g = cvxGrad(cvxX);
+          cvxX = cvxX - 0.32 * g;
+          cvxTrail.push(cvxX);
+          if (cvxTrail.length > 18) cvxTrail.shift();
+          steps++;
+          renderCvx();
+          if (Math.abs(g) < 0.03 || steps >= 28) {
+            clearInterval(cvxTimer);
+            cvxReadout.innerHTML = `x* = ${cvxX.toFixed(2)} (${steps} pasos) · <span class="ok">✓ Óptimo global</span>`;
+          }
+        }, 70);
+      }
+
+      cvxLeft.addEventListener("click", () => startCvx(1.6));
+      cvxRight.addEventListener("click", () => startCvx(8.4));
+      cvxRun.addEventListener("click", () => startCvx(cvxX > 5.2 || cvxX < 4.8 ? cvxX : 1.6));
+      svgCvx.addEventListener("click", (e) => {
+        const rect = svgCvx.getBoundingClientRect();
+        const relX = ((e.clientX - rect.left) / rect.width) * 240;
+        startCvx(1 + ((relX - 24) / 198) * 8);
+      });
+
+      /* -------------------------------------------------------------------
+         SIMULADOR 4: PROGRAMACIÓN NO CONVEXA
+         ------------------------------------------------------------------- */
+      const svgNcvx = document.getElementById("svg-ncvx");
+      const ncvxLeft = document.getElementById("ncvx-left");
+      const ncvxRight = document.getElementById("ncvx-right");
+      const ncvxRun = document.getElementById("ncvx-run");
+      const ncvxMomentum = document.getElementById("ncvx-momentum");
+      const ncvxReadout = document.getElementById("ncvx-readout");
+
+      const ncvxF = (x) =>
+        3.6
+        - 1.55 * Math.exp(-0.55 * (x - 2.6) ** 2)
+        - 2.75 * Math.exp(-0.45 * (x - 7.3) ** 2)
+        + 0.045 * (x - 5) ** 2;
+
+      const ncvxGrad = (x) =>
+        1.55 * 1.1 * (x - 2.6) * Math.exp(-0.55 * (x - 2.6) ** 2)
+        + 2.75 * 0.9 * (x - 7.3) * Math.exp(-0.45 * (x - 7.3) ** 2)
+        + 0.09 * (x - 5);
+
+      const ncvxMapX = (x) => 24 + (x / 10) * 198;
+      const ncvxMapY = (y) => 112 - (y / 5.2) * 94;
+
+      let ncvxX = 1.05;
+      let ncvxTrail = [1.05];
+      let ncvxTimer = null;
+
+      function renderNcvx() {
+        svgNcvx.innerHTML = "";
+        drawAxes(svgNcvx, "θ", "L(θ)");
+
+        let d = "";
+        for (let i = 0; i <= 100; i++) {
+          const x = (i / 100) * 10;
+          d += (i === 0 ? "M" : "L") + ncvxMapX(x).toFixed(1) + "," + ncvxMapY(ncvxF(x)).toFixed(1) + " ";
+        }
+        svgNcvx.appendChild(svgEl("path", { d, fill: "none", stroke: "#8d67b8", "stroke-width": 3, "stroke-linecap": "round" }));
+
+        svgNcvx.appendChild(svgEl("circle", { cx: ncvxMapX(2.62), cy: ncvxMapY(ncvxF(2.62)), r: 3.5, fill: "#d97706" }));
+        svgNcvx.appendChild(svgEl("text", { x: ncvxMapX(2.62) - 20, y: 125, "font-size": 8.5, "font-weight": 700, fill: "#b45309" }, "Mín. local"));
+
+        svgNcvx.appendChild(svgEl("circle", { cx: ncvxMapX(7.28), cy: ncvxMapY(ncvxF(7.28)), r: 4, fill: "#0e3b2e" }));
+        svgNcvx.appendChild(svgEl("text", { x: ncvxMapX(7.28) - 22, y: 125, "font-size": 8.5, "font-weight": 700, fill: "#0e3b2e" }, "Mín. global"));
+
+        ncvxTrail.forEach((tx, idx) => {
+          const opacity = 0.2 + (idx / Math.max(1, ncvxTrail.length)) * 0.65;
+          svgNcvx.appendChild(svgEl("circle", {
+            cx: ncvxMapX(tx), cy: ncvxMapY(ncvxF(tx)), r: 2.6, fill: "#5b3a82", opacity: opacity.toFixed(2)
+          }));
+        });
+
+        svgNcvx.appendChild(svgEl("circle", {
+          cx: ncvxMapX(ncvxX), cy: ncvxMapY(ncvxF(ncvxX)), r: 5.8,
+          fill: "#7c3aed", stroke: "#ffffff", "stroke-width": 1.8
+        }));
+      }
+
+      function startNcvx(x0) {
+        clearInterval(ncvxTimer);
+        ncvxX = Math.max(0.4, Math.min(9.6, x0));
+        ncvxTrail = [ncvxX];
+        let v = 0;
+        const useMom = ncvxMomentum.checked;
+        const lr = useMom ? 0.24 : 0.22;
+        const beta = useMom ? 0.87 : 0;
+        let steps = 0;
+        renderNcvx();
+        ncvxReadout.innerHTML = useMom
+          ? `Descendiendo con ⚡ Momentum desde θ₀ = ${ncvxX.toFixed(2)}...`
+          : `Descendiendo sin momentum desde θ₀ = ${ncvxX.toFixed(2)}...`;
+
+        ncvxTimer = setInterval(() => {
+          const g = ncvxGrad(ncvxX);
+          v = beta * v - lr * g;
+          ncvxX = Math.max(0.2, Math.min(9.8, ncvxX + v));
+          ncvxTrail.push(ncvxX);
+          if (ncvxTrail.length > 26) ncvxTrail.shift();
+          steps++;
+          renderNcvx();
+
+          const settled = Math.abs(v) < 0.012 && Math.abs(g) < 0.08;
+          if (settled || steps >= 65) {
+            clearInterval(ncvxTimer);
+            const inGlobal = Math.abs(ncvxX - 7.28) < 1.2;
+            ncvxReadout.innerHTML = inGlobal
+              ? `θ* = ${ncvxX.toFixed(2)} · <span class="ok">✓ Mínimo global alcanzado</span>`
+              : `θ* = ${ncvxX.toFixed(2)} · <span class="warn">⚠ Atrapado en mínimo local</span>`;
+          }
+        }, 55);
+      }
+
+      ncvxLeft.addEventListener("click", () => startNcvx(1.0));
+      ncvxRight.addEventListener("click", () => startNcvx(8.9));
+      ncvxRun.addEventListener("click", () => startNcvx(1.0));
+      svgNcvx.addEventListener("click", (e) => {
+        const rect = svgNcvx.getBoundingClientRect();
+        const relX = ((e.clientX - rect.left) / rect.width) * 240;
+        startNcvx(((relX - 24) / 198) * 10);
+      });
+
+      syncToggleAllButton();
+      renderQp();
+      renderSep();
+      renderCvx();
+      renderNcvx();
+    })();
+  </script>
+</body>
+</html>
